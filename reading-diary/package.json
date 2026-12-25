@@ -1,0 +1,21 @@
+{
+  "name": "reading-diary",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node app.js",
+    "dev": "node --watch app.js",
+    "migrate": "node migrate.js",
+    "seed": "node seed.js",
+    "admin": "node admin-sql.js --insert",
+    "test": "node make-env.js && newman run postman/Reading-Diary.postman_collection.json -e postman/Local.private.postman_environment.json",
+    "test:html": "node make-env.js && newman run postman/Reading-Diary.postman_collection.json -e postman/Local.private.postman_environment.json --reporters cli,html --reporter-html-export test-report.html",
+    "test:security": "node make-env.js && newman run postman/Security.postman_collection.json -e postman/Local.private.postman_environment.json"
+  },
+  "dependencies": {
+    "express": "4.21.2", "pg": "8.23.1", "dotenv": "18.0.10", "zod": "3.25.76",
+    "bcrypt": "6.0.0", "jsonwebtoken": "9.0.3", "cors": "2.8.6",
+    "helmet": "9.0.0", "express-rate-limit": "8.7.6", "morgan": "1.12.1"
+  },
+  "devDependencies": {"newman": "4.6.1", "newman-reporter-html": "1.0.5"}
+}

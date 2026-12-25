@@ -1,0 +1,278 @@
+{
+  "info": {
+    "_postman_id": "c9f1206b-bc2a-43b8-a2b3-62b996f954da",
+    "name": "Security — проверки безопасности",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "CORS разрешённый Origin",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          }
+        ],
+        "url": "{{baseUrl}}/health"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",function(){pm.response.to.have.status(200);});",
+              "pm.test(\"Разрешённый источник\",function(){pm.expect(pm.response.headers.get(\"Access-Control-Allow-Origin\")).to.eql(\"http://localhost:5173\");});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "CORS посторонний Origin",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "http://not-allowed.test"
+          }
+        ],
+        "url": "{{baseUrl}}/health"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",function(){pm.response.to.have.status(200);});",
+              "pm.test(\"Нет разрешающего заголовка\",function(){pm.expect(pm.response.headers.has(\"Access-Control-Allow-Origin\")).to.eql(false);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Helmet",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/health"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",function(){pm.response.to.have.status(200);});",
+              "pm.test(\"Защитные заголовки\",function(){pm.expect(pm.response.headers.has(\"Content-Security-Policy\")).to.eql(true);pm.expect(pm.response.headers.has(\"X-Content-Type-Options\")).to.eql(true);pm.expect(pm.response.headers.has(\"X-Powered-By\")).to.eql(false);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Попытка входа 1",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"none@example.test\", \"password\": \"incorrect\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\",function(){pm.response.to.have.status(401);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Попытка входа 2",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"none@example.test\", \"password\": \"incorrect\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\",function(){pm.response.to.have.status(401);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Попытка входа 3",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"none@example.test\", \"password\": \"incorrect\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\",function(){pm.response.to.have.status(401);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Попытка входа 4",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"none@example.test\", \"password\": \"incorrect\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\",function(){pm.response.to.have.status(401);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Попытка входа 5",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"none@example.test\", \"password\": \"incorrect\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\",function(){pm.response.to.have.status(401);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Попытка входа 6",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"none@example.test\", \"password\": \"incorrect\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 429\",function(){pm.response.to.have.status(429);});"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": []
+}

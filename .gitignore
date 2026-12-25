@@ -1,0 +1,40 @@
+# Dependencies and generated builds
+node_modules/
+dist/
+build/
+coverage/
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.postman/
+
+# Local config and secrets; keep reproducible public templates
+.env
+.env.*
+!.env.example
+*.private.postman_environment.json
+*.local.postman_environment.json
+*.pem
+*.key
+
+# Generated test reports may contain credentials, tokens or local data
+report.html
+test-report.html
+newman/
+*.dump
+*.backup
+
+# Personal step-by-step guides and defense preparation
+/local-instructions/
+instructions/
+[Ии]нструкц*
+Текст_выступления.docx
+Вопросы_и_ответы_на_защите.docx
+
+# Reports, slides and local archives
+*.docx
+*.pptx
+*.zip

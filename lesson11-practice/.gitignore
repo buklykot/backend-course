@@ -1,0 +1,7 @@
+.env
+node_modules/
+*.log
+
+*.private.postman_environment.json
+Local.private.postman_environment.json
+Test.private.postman_environment.json

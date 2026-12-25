@@ -1,0 +1,20 @@
+// Маршруты доступны только после авторизации. Сервис дополнительно проверяет владельца.
+const router=require('express').Router();
+const C=require('../controllers/diaryController');
+const validate=require('../middleware/validate'), wrap=require('../middleware/asyncHandler');
+const requireAuth=require('../middleware/requireAuth'), role=require('../middleware/requireRole');
+const S=require('../schemas/diary');
+const id=validate(S.idSchema,'params');
+router.use(requireAuth);
+router.get('/lists',validate(S.listsQuery,'query'),wrap(C.lists));
+router.post('/lists',validate(S.listSchema),wrap(C.newList));
+router.get('/lists/:id',id,wrap(C.list));
+router.patch('/lists/:id',id,validate(S.listSchema),wrap(C.editList));
+router.delete('/lists/:id',id,wrap(C.deleteList));
+router.get('/entries',validate(S.querySchema,'query'),wrap(C.entries));
+router.post('/entries',validate(S.entrySchema),wrap(C.newEntry));
+router.get('/entries/:id',id,wrap(C.entry));
+router.patch('/entries/:id',id,validate(S.patchEntrySchema),wrap(C.editEntry));
+router.delete('/entries/:id',id,wrap(C.deleteEntry));
+router.get('/admin/users',role('admin'),wrap(C.users));
+module.exports=router;

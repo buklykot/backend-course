@@ -1,0 +1,21 @@
+{
+  "name": "lesson10-practice",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node app.js",
+    "dev": "node --watch app.js",
+    "migrate": "node migrate.js",
+    "seed": "node seed.js",
+    "admin:sql": "node admin-sql.js",
+    "test:service": "node services/booksService.test.js"
+  },
+  "dependencies": {
+    "express": "4.21.2",
+    "pg": "8.23.1",
+    "dotenv": "18.0.10",
+    "zod": "3.25.76",
+    "bcrypt": "6.0.0",
+    "jsonwebtoken": "9.0.3"
+  }
+}

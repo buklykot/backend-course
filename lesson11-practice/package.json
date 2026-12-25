@@ -1,0 +1,26 @@
+{
+  "name": "lesson11-practice",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node app.js",
+    "dev": "node --watch app.js",
+    "migrate": "node migrate.js",
+    "seed": "node seed.js",
+    "admin:sql": "node admin-sql.js",
+    "test:service": "node services/booksService.test.js",
+    "test:api": "node make-env.js && newman run Library-and-Diary.postman_collection.json -e Local.private.postman_environment.json"
+  },
+  "dependencies": {
+    "express": "4.21.2",
+    "pg": "8.23.1",
+    "dotenv": "18.0.10",
+    "zod": "3.25.76",
+    "bcrypt": "6.0.0",
+    "jsonwebtoken": "9.0.3"
+  },
+  "devDependencies": {
+    "newman": "4.6.1",
+    "newman-reporter-html": "1.0.5"
+  }
+}

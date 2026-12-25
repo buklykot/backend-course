@@ -1,0 +1,353 @@
+{
+  "info": {
+    "_postman_id": "6742104b-2196-42cd-9fd6-4fa16fc7e33f",
+    "name": "Demo — сценарий защиты",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Вход читателя",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"{{demoEmail}}\", \"password\": \"{{demoPassword}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",function(){pm.response.to.have.status(200);});",
+              "pm.test(\"JWT получен\",function(){pm.expect(pm.response.json().token).to.be.a(\"string\");});",
+              "if(pm.response.code===200)pm.collectionVariables.set(\"demoToken\",pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Две подборки",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{demoToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/lists"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",function(){pm.response.to.have.status(200);});",
+              "pm.test(\"Пагинация\",function(){var d=pm.response.json();pm.expect(d.items).to.be.an(\"array\");pm.expect(d.page).to.eql(1);pm.expect(d).to.have.property(\"total\");});",
+              "if(pm.response.code===200)pm.collectionVariables.set(\"demoListId\",pm.response.json().items[0].id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Фильтр: прочитанные",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{demoToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/entries?status=finished&page=1&limit=2"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",function(){pm.response.to.have.status(200);});",
+              "pm.test(\"Пагинация\",function(){var d=pm.response.json();pm.expect(d.items).to.be.an(\"array\");pm.expect(d.page).to.eql(1);pm.expect(d).to.have.property(\"total\");});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Добавить книгу",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{demoToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/entries",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"list_id\":{{demoListId}},\"title\":\"Демонстрация {{stamp}}\",\"author\":\"Учебный автор\",\"status\":\"reading\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"stamp\",Date.now());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\",function(){pm.response.to.have.status(201);});",
+              "pm.test(\"Поля записи\",function(){var d=pm.response.json(); pm.expect(d).to.have.property(\"id\"); pm.expect(d).to.have.property(\"title\"); pm.expect(d).to.have.property(\"status\"); pm.expect(d).to.have.property(\"list_id\");});",
+              "if(pm.response.code===201)pm.collectionVariables.set(\"demoEntryId\",pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Посмотреть новую запись",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{demoToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/entries/{{demoEntryId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",function(){pm.response.to.have.status(200);});",
+              "pm.test(\"Поля записи\",function(){var d=pm.response.json(); pm.expect(d).to.have.property(\"id\"); pm.expect(d).to.have.property(\"title\"); pm.expect(d).to.have.property(\"status\"); pm.expect(d).to.have.property(\"list_id\");});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Обновить статус",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{demoToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/entries/{{demoEntryId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\": \"finished\", \"rating\": 5}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",function(){pm.response.to.have.status(200);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Без JWT",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/entries/{{demoEntryId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\",function(){pm.response.to.have.status(401);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Обычный читатель не администратор",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{demoToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/admin/users"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\",function(){pm.response.to.have.status(403);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Вход администратора",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"{{adminEmail}}\", \"password\": \"{{adminPassword}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",function(){pm.response.to.have.status(200);});",
+              "pm.test(\"JWT получен\",function(){pm.expect(pm.response.json().token).to.be.a(\"string\");});",
+              "if(pm.response.code===200)pm.collectionVariables.set(\"adminToken\",pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Администратор: список пользователей",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/admin/users"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",function(){pm.response.to.have.status(200);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Удалить демонстрационную запись",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{demoToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/entries/{{demoEntryId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\",function(){pm.response.to.have.status(204);});"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "demoToken",
+      "value": ""
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "demoListId",
+      "value": ""
+    },
+    {
+      "key": "demoEntryId",
+      "value": ""
+    },
+    {
+      "key": "stamp",
+      "value": ""
+    }
+  ]
+}
